@@ -1,14 +1,3 @@
-import { z } from "zod";
-
-/** Metadata for a registered tool */
-export interface ToolMetadata {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  schema: z.ZodType<unknown>;
-}
-
 /** Result returned by tool execution */
 export interface ToolResult {
   content: Array<{
@@ -18,20 +7,6 @@ export interface ToolResult {
     mimeType?: string;
   }>;
   isError?: boolean;
-}
-
-/** Interface all tools must implement */
-export interface ToolHandler {
-  execute(params: unknown): Promise<ToolResult>;
-}
-
-/** Configuration for the server */
-export interface ServerConfig {
-  name: string;
-  version: string;
-  transport: "stdio" | "http";
-  port?: number;
-  host?: string;
 }
 
 /** Agent definition for multi-agent system */
@@ -44,5 +19,6 @@ export interface AgentConfig {
   tools?: string[];
 }
 
-/** Transport type union */
-export type TransportType = "stdio" | "http";
+// Re-export core types for convenience
+export type { ToolConfig, ToolConstructor, ToolContext, ToolHandler, ToolMiddleware } from "../core/registry.js";
+

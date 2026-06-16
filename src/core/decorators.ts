@@ -1,25 +1,20 @@
-import type { ToolResult } from "../types/index.js";
-
 /**
- * Decorator that wraps tool execute methods with error handling
+ * @CatchErrors method decorator - wraps tool execute with error handling
  */
 export function CatchErrors() {
   return function (
-    _target: unknown,
+    _target: any,
     _propertyKey: string,
     descriptor: PropertyDescriptor
   ) {
     const originalMethod = descriptor.value;
 
-    descriptor.value = async function (...args: unknown[]): Promise<ToolResult> {
+    descriptor.value = async function (...args: unknown[]): Promise<string> {
       try {
         return await originalMethod.apply(this, args);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        return {
-          content: [{ type: "text", text: `Error: ${message}` }],
-          isError: true,
-        };
+        return JSON.stringify({ error: message });
       }
     };
 

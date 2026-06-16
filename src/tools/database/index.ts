@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CatchErrors, Tool } from "../../core/index.js";
-import type { ToolHandler, ToolResult } from "../../types/index.js";
+import type { ToolHandler } from "../../core/registry.js";
 
 const querySchema = z.object({
   connectionString: z.string().optional().describe("Database connection string (or uses DATABASE_URL env)"),
@@ -18,11 +18,11 @@ type QueryParams = z.infer<typeof querySchema>;
   name: "dbQuery",
   description: "Execute a SQL query against a PostgreSQL database. Supports parameterized queries for safety.",
   category: "database",
-  schema: querySchema,
+  parameters: querySchema,
 })
 class DbQueryTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { connectionString, query, params: queryParams } = params as QueryParams;
     const connStr = connectionString || process.env.DATABASE_URL;
 

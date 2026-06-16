@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CatchErrors, Tool } from "../../core/index.js";
-import type { AgentConfig, ToolHandler, ToolResult } from "../../types/index.js";
+import type { ToolHandler } from "../../core/registry.js";
+import type { AgentConfig } from "../../types/index.js";
 
 /** In-memory agent registry */
 const agents: Map<string, AgentConfig> = new Map();
@@ -38,11 +39,11 @@ type DeleteAgentParams = z.infer<typeof deleteAgentSchema>;
   name: "agentCreate",
   description: "Create a new agent with a specific role, model, system prompt, and allowed tools",
   category: "agents",
-  schema: createAgentSchema,
+  parameters: createAgentSchema,
 })
 class AgentCreateTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const config = params as CreateAgentParams;
 
     if (agents.has(config.id)) {
@@ -73,11 +74,11 @@ class AgentCreateTool implements ToolHandler {
   name: "agentList",
   description: "List all registered agents with their configurations",
   category: "agents",
-  schema: listAgentsSchema,
+  parameters: listAgentsSchema,
 })
 class AgentListTool implements ToolHandler {
   @CatchErrors()
-  async execute(_params: unknown): Promise<ToolResult> {
+  async execute(_params: unknown): Promise<any> {
     if (agents.size === 0) {
       return {
         content: [{ type: "text", text: "No agents registered. Use agent-create to add one." }],
@@ -106,11 +107,11 @@ class AgentListTool implements ToolHandler {
   name: "agentRun",
   description: "Send a message/task to a registered agent for execution",
   category: "agents",
-  schema: runAgentSchema,
+  parameters: runAgentSchema,
 })
 class AgentRunTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { agentId, message, context } = params as RunAgentParams;
 
     const agent = agents.get(agentId);
@@ -181,11 +182,11 @@ class AgentRunTool implements ToolHandler {
   name: "agentDelete",
   description: "Remove a registered agent",
   category: "agents",
-  schema: deleteAgentSchema,
+  parameters: deleteAgentSchema,
 })
 class AgentDeleteTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { agentId } = params as DeleteAgentParams;
 
     if (!agents.has(agentId)) {

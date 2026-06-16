@@ -2,7 +2,7 @@ import { exec } from "child_process";
 import { promisify } from "util";
 import { z } from "zod";
 import { CatchErrors, Tool } from "../../core/index.js";
-import type { ToolHandler, ToolResult } from "../../types/index.js";
+import type { ToolHandler } from "../../core/registry.js";
 
 const execAsync = promisify(exec);
 
@@ -29,7 +29,7 @@ type GitParams = z.infer<typeof gitSchema>;
   name: "shellExec",
   description: "Execute a shell command and return stdout/stderr. Use for running scripts, builds, etc.",
   category: "code-helpers",
-  schema: shellSchema,
+  parameters: shellSchema,
 })
 class ShellExecTool implements ToolHandler {
   private static readonly BLOCKED_PATTERNS = [
@@ -40,7 +40,7 @@ class ShellExecTool implements ToolHandler {
   ];
 
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { command, cwd, timeout = 30000 } = params as ShellParams;
 
     // Safety check for dangerous commands
@@ -83,11 +83,11 @@ class ShellExecTool implements ToolHandler {
   name: "gitHelper",
   description: "Perform common git operations: status, log, diff, branch list, stash list",
   category: "code-helpers",
-  schema: gitSchema,
+  parameters: gitSchema,
 })
 class GitHelperTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { operation, args = "", cwd } = params as GitParams;
 
     const commands: Record<string, string> = {

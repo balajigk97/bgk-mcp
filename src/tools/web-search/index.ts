@@ -1,7 +1,7 @@
 import axios from "axios";
 import { z } from "zod";
 import { CatchErrors, Tool } from "../../core/index.js";
-import type { ToolHandler, ToolResult } from "../../types/index.js";
+import type { ToolHandler } from "../../core/registry.js";
 
 const schema = z.object({
   query: z.string().describe("The search query"),
@@ -18,11 +18,11 @@ type WebSearchParams = z.infer<typeof schema>;
   name: "webSearch",
   description: "Search the web for information. Returns relevant results with titles, URLs, and snippets.",
   category: "web",
-  schema,
+  parameters: schema,
 })
 class WebSearchTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { query, maxResults = 5 } = params as WebSearchParams;
     const apiKey = process.env.SEARCH_API_KEY;
 

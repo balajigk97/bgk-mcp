@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from "fs/promises";
 import { join, resolve } from "path";
 import { z } from "zod";
 import { CatchErrors, Tool } from "../../core/index.js";
-import type { ToolHandler, ToolResult } from "../../types/index.js";
+import type { ToolHandler } from "../../core/registry.js";
 
 const readSchema = z.object({
   path: z.string().describe("Path to the file to read"),
@@ -32,11 +32,11 @@ type ListParams = z.infer<typeof listSchema>;
   name: "fileRead",
   description: "Read the contents of a file at the specified path",
   category: "file-ops",
-  schema: readSchema,
+  parameters: readSchema,
 })
 class FileReadTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { path: filePath, encoding = "utf-8" } = params as ReadParams;
     const resolved = resolve(filePath);
     const content = await readFile(resolved, { encoding });
@@ -55,11 +55,11 @@ class FileReadTool implements ToolHandler {
   name: "fileWrite",
   description: "Write content to a file. Optionally creates parent directories.",
   category: "file-ops",
-  schema: writeSchema,
+  parameters: writeSchema,
 })
 class FileWriteTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { path: filePath, content, createDirs = false } = params as WriteParams;
     const resolved = resolve(filePath);
 
@@ -84,11 +84,11 @@ class FileWriteTool implements ToolHandler {
   name: "fileList",
   description: "List files and directories at the specified path",
   category: "file-ops",
-  schema: listSchema,
+  parameters: listSchema,
 })
 class FileListTool implements ToolHandler {
   @CatchErrors()
-  async execute(params: unknown): Promise<ToolResult> {
+  async execute(params: unknown): Promise<any> {
     const { path: dirPath, recursive = false } = params as ListParams;
     const resolved = resolve(dirPath);
     const entries = await this.listDir(resolved, recursive);
